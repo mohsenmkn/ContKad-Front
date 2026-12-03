@@ -25,6 +25,8 @@ const router = createRouter({
       component: DashboardLayout,
       meta: { requiresAuth: true },
       children: [
+        { path: 'contract-workflow/employer-contracts', name: 'contractworkflow.employer-contracts', component: () => import('@/views/ContractWorkflow/EmployerContracts.vue'), meta: { title: 'قراردادهای کارفرمایی', permission: 'contractworkflow.sites.manage' } },
+        { path: 'contracts/:id', name: 'contracts.detail', component: () => import('@/views/ContractWorkflow/ManagementContractDetail.vue'), meta: { title: 'جزئیات قرارداد', permission: 'users.read' } },
         { path: 'dashboard', name: 'Dashboard', component: UserDashboard, meta: { title: 'داشبورد' } },
         { path: 'users', name: 'users.index', component: UsersView, meta: { title: 'کاربران', permission: 'users.read' } },
         { path: 'roles', name: 'roles.index', component: RoleList, meta: { title: 'نقش‌ها', permission: 'roles.read' } },
@@ -34,7 +36,8 @@ const router = createRouter({
         { path: 'profile', name: 'profile', component: Profile, meta: { title: 'پروفایل من' } },
         ...['legal','finance','hr','ceo'].map(stage => ({ path: `contract-workflow/${stage}`, name: `contractworkflow.${stage}`, component: () => import('@/views/ContractWorkflow/DepartmentQueue.vue'), meta: { title: stage, stage, permission: stage === 'ceo' ? 'contractworkflow.ceo.sign' : `contractworkflow.${stage}.review` } })),
         { path: 'settings', name: 'settings', component: Settings, meta: { title: 'تنظیمات' } },
-        { path: 'system-settings/database-connections', name: 'database-connections', component: DatabaseConnections, meta: { title: 'اتصالات دیتابیس', permission: 'system_settings.manage_database' } },
+        //{ path: 'system-settings/database-connections', name: 'database-connections', component: DatabaseConnections, meta: { title: 'اتصالات دیتابیس', permission: 'system_settings.manage_database' } },
+        { path: 'system-settings', name: 'system-settings', component: () => import('@/views/SystemSettings/SystemSettings.vue'), meta: { title: 'تنظیمات سامانه', permission: 'contractworkflow.sites.manage' } },
         { path: '403', name: 'forbidden', component: ForbiddenPage },
       ],
     },

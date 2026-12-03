@@ -374,7 +374,20 @@ const handleLogin = async () => {
     }
 
     await authStore.login(payload)
-    router.push({ name: 'Dashboard' })
+    const isAdministrator = authStore.hasAnyRole(['admin', 'super-admin'])
+    const rolePages = [
+      ['contractworkflow.transport.review', 'contractworkflow.transport'],
+      ['contractworkflow.safety.review', 'contractworkflow.safety'],
+      ['contractworkflow.legal.review', 'contractworkflow.legal'],
+      ['contractworkflow.finance.review', 'contractworkflow.finance'],
+      ['contractworkflow.hr.review', 'contractworkflow.hr'],
+      ['contractworkflow.ceo.sign', 'contractworkflow.ceo'],
+    ]
+    const landingPage = isAdministrator
+      ? 'Dashboard'
+      : rolePages.find(([permission]) => authStore.can(permission))?.[1]
+        || (authStore.can('dashboard.view') ? 'Dashboard' : authStore.can('users.read') ? 'users.index' : 'profile')
+    router.replace({ name: landingPage })
   } catch (error) {
     handleApiError(error, {
       setErrors: validationErrors => {

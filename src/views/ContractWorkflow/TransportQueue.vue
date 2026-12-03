@@ -7,16 +7,9 @@
       </header>
       <p v-if="error" class="wf-alert wf-alert--error" role="alert">{{ error }}</p>
 
-      <!-- ثبت سایت -->
-      <section v-if="auth.can('contractworkflow.sites.manage')" class="wf-card site-card">
-        <button class="wf-btn wf-btn--outline wf-btn--sm" type="button" :aria-expanded="showSiteForm" @click="showSiteForm = !showSiteForm">{{ showSiteForm ? 'بستن ثبت سایت' : '+ ثبت سایت یا پروژه' }}</button>
-        <form v-if="showSiteForm" class="site-form" @submit.prevent="createSite">
-          <label class="wf-field">نام سایت<input v-model.trim="siteForm.name" class="wf-input" required /></label>
-          <label class="wf-field">نام پروژه<input v-model.trim="siteForm.project_name" class="wf-input" placeholder="اختیاری" /></label>
-          <label class="wf-field">شماره قرارداد کارفرمایی<input v-model.trim="siteForm.contract_reference" class="wf-input" /></label>
-          <button class="wf-btn wf-btn--primary" type="submit">ثبت سایت</button>
-        </form>
-      </section>
+      <div v-if="auth.can('contractworkflow.sites.manage')" class="employer-contract-link">
+        <RouterLink to="/contract-workflow/employer-contracts" class="wf-btn wf-btn--outline wf-btn--sm">مدیریت قراردادهای کارفرمایی</RouterLink>
+      </div>
 
       <div class="wf-layout">
         <!-- صف -->
@@ -61,15 +54,16 @@
 
           <div v-if="auth.can('contractworkflow.transport.approve')" class="wf-section">
             <h3>اطلاعات ارجاع به ایمنی</h3>
-            <label class="wf-field">سایت یا پروژه
-              <select v-model="decision.site_id" class="wf-input">
-                <option value="">انتخاب سایت</option>
-                <option v-for="site in sites" :key="site.id" :value="site.id">{{ site.name }}{{ site.project_name ? ` — ${site.project_name}` : '' }}{{ site.contract_reference ? ` (${site.contract_reference})` : '' }}</option>
+            <label class="wf-field">قرارداد کارفرمایی و پروژه
+              <select v-model="decision.site_id" class="wf-input" @change="onEmployerContractChange">
+                <option value="">انتخاب قرارداد کارفرمایی</option>
+                <option v-for="contract in employerContracts" :key="contract.id" :value="contract.id">{{ contract.contract_number }} — {{ contract.project_name }} ({{ contract.subject }})</option>
               </select>
             </label>
+            <p v-if="vehicleCapacityWarning" class="wf-alert wf-alert--warn" role="status">{{ vehicleCapacityWarning }}</p>
             <div class="wf-grid" style="margin-top:12px">
-              <div class="wf-field"><label for="cooperation-start">شروع همکاری</label><DatePicker id="cooperation-start" v-model="decision.cooperation_start" format="YYYY-MM-DD" display-format="jYYYY/jMM/jDD" locale="fa" :auto-submit="true" /></div>
-              <div class="wf-field"><label for="cooperation-end">پایان همکاری</label><DatePicker id="cooperation-end" v-model="decision.cooperation_end" format="YYYY-MM-DD" display-format="jYYYY/jMM/jDD" locale="fa" :auto-submit="true" /></div>
+              <div class="wf-field"><label for="cooperation-start">شروع قرارداد کارفرمایی</label><DatePicker id="cooperation-start" v-model="decision.cooperation_start" format="YYYY-MM-DD" display-format="jYYYY/jMM/jDD" locale="fa" :auto-submit="true" :disabled="!!decision.site_id" /></div>
+              <div class="wf-field"><label for="cooperation-end">پایان قرارداد کارفرمایی</label><DatePicker id="cooperation-end" v-model="decision.cooperation_end" format="YYYY-MM-DD" display-format="jYYYY/jMM/jDD" locale="fa" :auto-submit="true" :disabled="!!decision.site_id" /></div>
             </div>
             <label class="wf-field" style="margin-top:12px">یادداشت یا علت برگشت<textarea v-model.trim="decision.note" class="wf-input" rows="2" placeholder="برای برگشت یا رد، علت را حتماً بنویسید."></textarea></label>
             <p class="wf-alert wf-alert--info">با تأیید مدیر ترانسپورت، تصویر امضای اسکن‌شده ثبت‌شده برای حساب ایشان روی پرونده ذخیره می‌شود.</p>
@@ -100,17 +94,25 @@ import '@/assets/workflow-ui.css'
 
 const auth = useAuthStore()
 const items = ref([])
-const sites = ref([])
+const employerContracts = ref([])
 const selected = ref(null)
 const loading = ref(false)
 const detailEl = ref(null)
 const saving = ref(false)
 const error = ref('')
 const actionError = ref('')
-const showSiteForm = ref(false)
 const reviews = reactive({})
 const decision = reactive({ site_id: '', cooperation_start: '', cooperation_end: '', note: '' })
-const siteForm = reactive({ name: '', project_name: '', contract_reference: '' })
+const vehicleCapacityWarning = computed(() => {
+  const contract = employerContracts.value.find(item => Number(item.id) === Number(decision.site_id))
+  if (!contract || !selected.value) return ''
+  const requested = (contract.vehicle_requests || []).find(row => row.vehicle_type === selected.value.vehicle_type)?.quantity || 0
+  const allocated = Number(contract.allocated_vehicle_counts?.[selected.value.vehicle_type] || 0)
+  const additional = Number(selected.value.site?.id) === Number(contract.id) ? 0 : 1
+  const total = allocated + additional
+  if (total <= requested) return ''
+  return `ظرفیت قراردادی ${vehicleTypeLabel(selected.value.vehicle_type)} ${requested} دستگاه است؛ با این ارجاع تعداد به ${total} می‌رسد. می‌توانید با وجود این هشدار ادامه دهید.`
+})
 const docsSummary = computed(() => {
   const docs = selected.value?.documents || []
   if (!docs.length) return ''
@@ -127,14 +129,24 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [queue, siteData] = await Promise.all([contractWorkflow.transportQueue(), contractWorkflow.sites()])
+    const [queue, contractData] = await Promise.all([contractWorkflow.transportQueue(), contractWorkflow.employerContracts()])
     items.value = queue.data.data || []
-    sites.value = siteData.data.data || []
+    employerContracts.value = contractData.data.data || []
     if (selected.value) selected.value = items.value.find(item => item.id === selected.value.id) || null
     if (!selected.value && items.value.length) select(items.value[0])
   } catch (e) {
     error.value = e.response?.data?.message || 'دریافت صف ترانسپورت انجام نشد.'
   } finally { loading.value = false }
+}
+
+function vehicleTypeLabel(type) {
+  return ({ sedan: 'سواری', van: 'ون', truck: 'کامیون', bus: 'اتوبوس', minibus: 'مینی‌بوس', pickup: 'وانت', other: 'سایر' })[type] || type || 'خودرو'
+}
+
+function onEmployerContractChange() {
+  const contract = employerContracts.value.find(item => Number(item.id) === Number(decision.site_id))
+  decision.cooperation_start = contract?.start_date || ''
+  decision.cooperation_end = contract?.end_date || ''
 }
 
 function select(item, scroll = false) {
@@ -156,17 +168,6 @@ async function openDocument(doc) {
     window.open(url, '_blank', 'noopener')
     setTimeout(() => URL.revokeObjectURL(url), 60000)
   } catch (e) { actionError.value = e.response?.data?.message || 'بازکردن مدرک انجام نشد.' }
-}
-
-async function createSite() {
-  try {
-    await contractWorkflow.createSite(siteForm)
-    siteForm.name = ''
-    siteForm.project_name = ''
-    siteForm.contract_reference = ''
-    showSiteForm.value = false
-    await load()
-  } catch (e) { error.value = e.response?.data?.message || 'ثبت سایت انجام نشد.' }
 }
 
 async function review(action) {
@@ -198,8 +199,5 @@ async function review(action) {
 <style scoped>
 .num { font-variant-numeric: tabular-nums; }
 .detail h3 { display: flex; align-items: center; gap: 8px; }
-.site-card { margin-bottom: 14px; }
-.site-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; margin-top: 14px; }
-@media (max-width: 860px) { .site-form { grid-template-columns: 1fr 1fr; } .site-form .wf-btn { grid-column: 1 / -1; } }
-@media (max-width: 600px) { .site-form { grid-template-columns: 1fr; } }
+.employer-contract-link { display: flex; justify-content: flex-start; margin-bottom: 14px; }
 </style>
