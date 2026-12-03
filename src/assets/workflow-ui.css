@@ -1,0 +1,127 @@
+/* workflow-ui.css — استایل مشترک صفحات گردش‌کار قرارداد پیمانکار
+   همه کلاس‌ها با پیشوند wf- هستند تا با استایل‌های دیگر پروژه تداخل نکنند. */
+:root {
+    --wf-ink: #142a32;
+    --wf-muted: #64777d;
+    --wf-line: #e1e9eb;
+    --wf-soft: #f4f7f8;
+    --wf-brand: #0b7765;
+    --wf-brand-soft: #eaf6f2;
+    --wf-info: #167c96;
+    --wf-info-soft: #f1f9fb;
+    --wf-warn: #8a4b0f;
+    --wf-warn-soft: #fff6e5;
+    --wf-danger: #b42318;
+    --wf-danger-soft: #fff0ef;
+    --wf-radius: 14px;
+}
+
+.wf-page { min-height: 100dvh; background: var(--wf-soft); color: var(--wf-ink); padding: clamp(12px, 3vw, 24px); padding-bottom: calc(clamp(12px, 3vw, 24px) + env(safe-area-inset-bottom)); font-family: 'CustomFont', Tahoma, Arial, sans-serif; line-height: 1.7; }
+.wf-page *, .wf-page *::before, .wf-page *::after { box-sizing: border-box; }
+.wf-wrap { max-width: 1200px; margin-inline: auto; }
+.wf-wrap--narrow { max-width: 920px; }
+
+/* سرصفحه */
+.wf-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 auto 16px; }
+.wf-head small { display: block; color: var(--wf-brand); font-weight: 700; font-size: .82rem; }
+.wf-head h1 { margin: 2px 0 0; font-size: clamp(1.15rem, 3.4vw, 1.5rem); line-height: 1.5; }
+.wf-head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* کارت */
+.wf-card { background: #fff; border: 1px solid var(--wf-line); border-radius: var(--wf-radius); padding: clamp(14px, 3.5vw, 22px); min-width: 0; }
+.wf-card + .wf-card { margin-top: 14px; }
+.wf-card h2 { margin: 0; font-size: 1.05rem; }
+.wf-card h3 { margin: 0 0 10px; font-size: .96rem; }
+.wf-hint { margin: 4px 0 0; color: var(--wf-muted); font-size: .86rem; line-height: 1.8; }
+.wf-section { border-top: 1px solid #edf1f2; margin-top: 20px; padding-top: 18px; }
+.wf-section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.wf-section-head { margin-bottom: 12px; }
+
+/* دکمه‌ها */
+.wf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: 10px; font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; transition: background-color .15s, border-color .15s, opacity .15s; -webkit-tap-highlight-color: transparent; }
+.wf-btn:focus-visible, .wf-input:focus-visible { outline: 3px solid #0b776533; outline-offset: 1px; }
+.wf-btn:disabled { opacity: .55; cursor: not-allowed; }
+.wf-btn--primary { background: var(--wf-brand); color: #fff; }
+.wf-btn--primary:hover:not(:disabled) { background: #095f51; }
+.wf-btn--secondary { background: var(--wf-brand-soft); color: var(--wf-brand); }
+.wf-btn--secondary:hover:not(:disabled) { background: #d9efe8; }
+.wf-btn--outline { background: #fff; color: #29464e; border-color: #cbd8db; }
+.wf-btn--outline:hover:not(:disabled) { background: var(--wf-soft); }
+.wf-btn--warn { background: var(--wf-warn-soft); color: var(--wf-warn); }
+.wf-btn--danger { background: var(--wf-danger-soft); color: var(--wf-danger); }
+.wf-btn--sm { min-height: 38px; padding: 5px 12px; font-size: .86rem; }
+.wf-btn--ghost { background: transparent; color: var(--wf-muted); }
+
+/* فرم */
+.wf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.wf-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wf-wide { grid-column: 1 / -1; }
+.wf-field { display: grid; gap: 6px; align-content: start; color: #344b52; font-size: .86rem; font-weight: 600; min-width: 0; }
+.wf-input { width: 100%; min-height: 46px; border: 1px solid #d3dee0; border-radius: 10px; padding: 9px 12px; background: #fff; color: var(--wf-ink); font: inherit; font-size: 16px; font-weight: 400; }
+textarea.wf-input { resize: vertical; min-height: 84px; }
+.wf-input:focus { outline: none; border-color: var(--wf-brand); box-shadow: 0 0 0 3px #0b776520; }
+.wf-input:disabled { background: #f2f5f5; color: #8a999d; }
+.wf-check { display: flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; color: #344b52; cursor: pointer; min-height: 40px; }
+.wf-check input { width: 20px; height: 20px; accent-color: var(--wf-brand); flex-shrink: 0; }
+.wf-choice { display: flex; flex-wrap: wrap; gap: 10px; }
+.wf-choice label { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; border: 1px solid #d3dee0; border-radius: 10px; padding: 11px 13px; cursor: pointer; font-size: .9rem; }
+.wf-choice label:has(input:checked) { border-color: var(--wf-brand); background: var(--wf-brand-soft); }
+.wf-choice input { width: 18px; height: 18px; accent-color: var(--wf-brand); }
+.req { color: #c24136; margin-inline-start: 3px; }
+
+/* پیام‌ها */
+.wf-alert { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font-size: .88rem; line-height: 1.8; }
+.wf-alert--error { color: var(--wf-danger); background: var(--wf-danger-soft); }
+.wf-alert--success { color: #087443; background: #ecfaf2; }
+.wf-alert--warn { color: var(--wf-warn); background: var(--wf-warn-soft); }
+.wf-alert--info { color: #315762; background: var(--wf-info-soft); }
+
+/* نشان‌ها */
+.wf-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 1px 10px; border-radius: 30px; font-size: .78rem; font-weight: 700; background: var(--wf-brand-soft); color: var(--wf-brand); }
+.wf-badge--warn { background: var(--wf-warn-soft); color: var(--wf-warn); }
+.wf-badge--danger { background: var(--wf-danger-soft); color: var(--wf-danger); }
+.wf-badge--info { background: var(--wf-info-soft); color: var(--wf-info); }
+.wf-badge--muted { background: #eef2f3; color: var(--wf-muted); }
+
+/* چیدمان کارتابل: فهرست + جزئیات */
+.wf-layout { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 2.2fr); gap: 14px; align-items: start; }
+.wf-layout > .wf-card + .wf-card { margin-top: 0; }
+.wf-queue { position: sticky; top: 14px; padding: 8px; max-height: calc(100dvh - 28px); overflow-y: auto; }
+.wf-queue-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; }
+.wf-queue-head h2 { font-size: 1rem; }
+.wf-queue-item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; border-top: 1px solid #edf1f2; border-radius: 0; background: #fff; padding: 12px 10px; text-align: start; cursor: pointer; font: inherit; color: inherit; }
+.wf-queue-item:hover { background: #f8fbfa; }
+.wf-queue-item.is-active { background: var(--wf-brand-soft); box-shadow: inset -3px 0 0 var(--wf-brand); }
+.wf-queue-item:focus-visible { outline: 3px solid #0b776533; outline-offset: -3px; }
+.wf-queue-item .main { display: grid; gap: 2px; min-width: 0; }
+.wf-queue-item small { color: var(--wf-muted); }
+.wf-queue-item .arrow { color: var(--wf-muted); font-size: 1.4rem; line-height: 1; }
+.wf-empty { color: #718287; text-align: center; padding: 28px 12px; font-size: .92rem; }
+
+/* مشخصات (dl) */
+.wf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.wf-facts > div { min-width: 0; padding: 10px 12px; border: 1px solid #edf1f2; border-radius: 10px; background: #fbfcfc; }
+.wf-facts dt, .wf-facts small { color: var(--wf-muted); font-size: .76rem; display: block; }
+.wf-facts dd, .wf-facts strong { display: block; margin: 3px 0 0; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ردیف‌های بررسی (مدارک، چک‌لیست) */
+.wf-rows { display: grid; gap: 0; }
+.wf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(160px, .8fr); gap: 10px; align-items: center; border-top: 1px solid #edf1f2; padding: 10px 0; }
+.wf-row:first-child { border-top: 0; }
+.wf-link { border: 0; background: transparent; padding: 0; text-align: start; color: #176a91; text-decoration: underline; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+
+/* نوار عملیات */
+.wf-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+@media (max-width: 860px) {
+    .wf-layout { grid-template-columns: 1fr; }
+    .wf-queue { position: static; max-height: 280px; }
+}
+@media (max-width: 600px) {
+    .wf-grid, .wf-grid--3, .wf-facts { grid-template-columns: 1fr; }
+    .wf-wide { grid-column: auto; }
+    .wf-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .wf-row > .wf-input { grid-column: 1 / -1; }
+    .wf-actions { display: grid; grid-template-columns: 1fr; position: sticky; bottom: 0; margin-inline: calc(-1 * clamp(14px, 3.5vw, 22px)); padding: 10px clamp(14px, 3.5vw, 22px) calc(10px + env(safe-area-inset-bottom)); background: #ffffffee; backdrop-filter: blur(6px); border-top: 1px solid var(--wf-line); }
+}
+@media (prefers-reduced-motion: reduce) { .wf-btn { transition: none; } }

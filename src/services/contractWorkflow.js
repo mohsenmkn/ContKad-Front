@@ -1,0 +1,28 @@
+import api from '@/api/axios'
+
+export const contractWorkflow = {
+  sendOtp: (mobile) => api.post('/contract-workflow/contractor/auth/send-otp', { mobile }),
+  verifyOtp: (mobile, otp) => api.post('/contract-workflow/contractor/auth/verify-otp', { mobile, otp }),
+  mine: () => api.get('/contract-workflow/applications/mine'),
+  saveMine: (data) => api.put('/contract-workflow/applications/mine', data),
+  uploadDocument: (data) => api.post('/contract-workflow/applications/mine/documents', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  submitMine: () => api.post('/contract-workflow/applications/mine/submit'),
+  submitCorrections: (items) => api.post('/contract-workflow/applications/mine/corrections', { items }),
+  submitBankCorrection: (data) => api.post('/contract-workflow/applications/mine/bank-correction', data),
+  departmentQueue: (stage) => api.get(`/contract-workflow/${stage}/queue`),
+  departmentAction: (id, stage, data) => api.post(`/contract-workflow/applications/${id}/${stage}-action`, data),
+  sites: () => api.get('/contract-workflow/sites'),
+  createSite: (data) => api.post('/contract-workflow/sites', data),
+  transportQueue: () => api.get('/contract-workflow/transport/queue'),
+  transportReview: (id, data) => api.post(`/contract-workflow/applications/${id}/transport-review`, data),
+  safetyQueue: () => api.get('/contract-workflow/safety/queue'),
+  checklist: (type) => api.get(`/contract-workflow/safety/checklist/${type}`),
+  checklistDefinitions: () => api.get('/contract-workflow/safety/checklists'),
+  createChecklistItem: (type, data) => api.post(`/contract-workflow/safety/checklists/${type}`, data),
+  updateChecklistItem: (type, id, data) => api.put(`/contract-workflow/safety/checklists/${type}/${id}`, data),
+  deleteChecklistItem: (type, id) => api.delete(`/contract-workflow/safety/checklists/${type}/${id}`),
+  safetyReview: (id, data) => api.post(`/contract-workflow/applications/${id}/safety-review`, data),
+  downloadDocument: (id) => api.get(`/contract-workflow/documents/${id}/download`, { responseType: 'blob' }),
+  downloadSignature: (id, stage) => api.get(`/contract-workflow/applications/${id}/signature/${stage}`, { responseType: 'blob' }),
+  signedContract: (id) => api.get(`/contract-workflow/applications/${id}/contract`, { responseType: 'blob' }),
+}
